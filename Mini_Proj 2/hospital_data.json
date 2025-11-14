@@ -1,0 +1,134 @@
+{
+    "Béni Mellal-Khénifra": {
+        "Nombre_d_hopitaux": 12,
+        "CPU": 0.0,
+        "CRO": 1.0,
+        "HIR": 0.0,
+        "HP": 4.0,
+        "HPr": 6.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Casablanca-Settat": {
+        "Nombre_d_hopitaux": 27,
+        "CPU": 0.0,
+        "CRO": 0.0,
+        "HIR": 3.0,
+        "HP": 16.0,
+        "HPr": 5.0,
+        "HPsyP": 2.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Drâa-Tafilalet": {
+        "Nombre_d_hopitaux": 11,
+        "CPU": 0.0,
+        "CRO": 0.0,
+        "HIR": 0.0,
+        "HP": 6.0,
+        "HPr": 4.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Eddakhla-Oued Eddahab": {
+        "Nombre_d_hopitaux": 1,
+        "CPU": 0.0,
+        "CRO": 0.0,
+        "HIR": 0.0,
+        "HP": 0.0,
+        "HPr": 0.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Fès-Meknès": {
+        "Nombre_d_hopitaux": 21,
+        "CPU": 1.0,
+        "CRO": 1.0,
+        "HIR": 4.0,
+        "HP": 10.0,
+        "HPr": 2.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 3.0
+    },
+    "Guelmim-Oued Noun": {
+        "Nombre_d_hopitaux": 5,
+        "CPU": 0.0,
+        "CRO": 0.0,
+        "HIR": 0.0,
+        "HP": 3.0,
+        "HPr": 1.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Laayoune-Sakia El Hamra": {
+        "Nombre_d_hopitaux": 5,
+        "CPU": 0.0,
+        "CRO": 1.0,
+        "HIR": 0.0,
+        "HP": 2.0,
+        "HPr": 0.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 2.0
+    },
+    "Marrakech-Safi": {
+        "Nombre_d_hopitaux": 17,
+        "CPU": 1.0,
+        "CRO": 0.0,
+        "HIR": 4.0,
+        "HP": 7.0,
+        "HPr": 1.0,
+        "HPsyP": 1.0,
+        "HPsyR": 1.0,
+        "HR": 2.0
+    },
+    "Oriental": {
+        "Nombre_d_hopitaux": 15,
+        "CPU": 1.0,
+        "CRO": 0.0,
+        "HIR": 3.0,
+        "HP": 6.0,
+        "HPr": 4.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Rabat-Salé-Kénitra": {
+        "Nombre_d_hopitaux": 19,
+        "CPU": 1.0,
+        "CRO": 0.0,
+        "HIR": 8.0,
+        "HP": 6.0,
+        "HPr": 3.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Souss-Massa": {
+        "Nombre_d_hopitaux": 9,
+        "CPU": 0.0,
+        "CRO": 1.0,
+        "HIR": 0.0,
+        "HP": 6.0,
+        "HPr": 1.0,
+        "HPsyP": 0.0,
+        "HPsyR": 0.0,
+        "HR": 1.0
+    },
+    "Tanger-Tetouan-Al Hoceima": {
+        "Nombre_d_hopitaux": 20,
+        "CPU": 0.0,
+        "CRO": 2.0,
+        "HIR": 0.0,
+        "HP": 7.0,
+        "HPr": 6.0,
+        "HPsyP": 1.0,
+        "HPsyR": 1.0,
+        "HR": 3.0
+    }
+}

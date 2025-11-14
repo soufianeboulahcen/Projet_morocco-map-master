@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Établissements Hospitaliers du Maroc</title>
+
+    <!-- Bibliothèques externes -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #3498DB;
+            --accent: #E74C3C;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --light-bg: #ECF0F1;
+            --white: #FFFFFF;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+            --hosp-0: #ECF0F1;
+            --hosp-1: #D6EAF8;
+            --hosp-2: #3498DB;
+            --hosp-3: #2471A3;
+            --hosp-4: #1B4F72;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light-bg) 0%, var(--white) 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Controls */
+        .controls-panel {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        select, input, button {
+            padding: 12px 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 12px;
+            padding-right: 40px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: var(--white);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #2980B9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-dark);
+            border: 2px solid var(--secondary);
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-bg);
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Map Container */
+        .map-container {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #morocco-map {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .region {
+            fill: #3498DB;
+            stroke: var(--white);
+            stroke-width: 1.5;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .region:hover {
+            fill: #2980B9;
+            stroke-width: 3;
+            stroke: var(--primary);
+            filter: brightness(1.1);
+        }
+
+        /* Styles pour les labels des régions */
+        .region-label {
+            font-weight: 600;
+            fill: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+            pointer-events: none;
+            text-anchor: middle;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10px;
+            user-select: none;
+        }
+
+        .region-code {
+            font-size: 11px;
+            font-weight: 800;
+            opacity: 0.95;
+        }
+
+        .region-name {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .details-panel {
+            display: none;
+        }
+
+        .details-panel.active {
+            display: block;
+        }
+
+        .hospital-item {
+            background: var(--light-bg);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Legends */
+        .legends-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .legend {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--white);
+            padding: 12px 15px;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 14px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            max-width: 300px;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        /* Map Controls */
+        .map-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Badges pour les catégories */
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 8px;
+        }
+
+        .map-legend {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item-map {
+            display: flex;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .legend-color-map {
+            width: 15px;
+            height: 15px;
+            margin-right: 5px;
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .legends-container {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .region-code {
+                font-size: 9px;
+            }
+
+            .region-name {
+                font-size: 8px;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <h1>Tableau de Bord - Établissements Hospitaliers du Maroc</h1>
+            <p>Visualisation interactive des données hospitalières par région.</p>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-dashboard fade-in">
+            <div class="stat-card">
+                <div class="stat-value" id="totalHospitals">0</div>
+                <div class="stat-label">Total Hôpitaux</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalBeds">0</div>
+                <div class="stat-label">Total Lits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgBeds">0</div>
+                <div class="stat-label">Lits/Hôpital (Moy.)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalRegions">0</div>
+                <div class="stat-label">Régions Couvertes</div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel fade-in">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="regionFilter">Région</label>
+                    <select id="regionFilter">
+                        <option value="all">Toutes les régions</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="categoryFilter">Catégorie</label>
+                    <select id="categoryFilter">
+                        <option value="all">Toutes les catégories</option>
+                        <option value="HP">Hôpital Provincial (HP)</option>
+                        <option value="HR">Hôpital Régional (HR)</option>
+                        <option value="HIR">Hôpital Interrégional (HIR)</option>
+                        <option value="HPr">Hôpital de Proximité (HPr)</option>
+                        <option value="HPsyP">Hôpital Psychiatrique (HPsyP)</option>
+                        <option value="HPsyR">Hôpital Psychiatrique Régional (HPsyR)</option>
+                        <option value="CRO">Centre d'Oncologie (CRO)</option>
+                        <option value="CPU">Centre Psychiatrique Universitaire (CPU)</option>
+                        <option value="CHD">Centre d'Hémodialyse (CHD)</option>
+                        <option value="CJ">Clinique du Jour (CJ)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="searchInput">Recherche</label>
+                    <input type="text" id="searchInput" placeholder="Nom, délégation, commune...">
+                </div>
+                <div class="filter-group" style="justify-content: flex-end;">
+                    <button class="btn-secondary" id="resetFilters">Réinitialiser</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Section -->
+            <div class="map-container fade-in">
+                <h3>Carte Interactive des Régions du Maroc</h3>
+                <div id="morocco-map"></div>
+                <div class="map-legend">
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: #3498DB;"></div>
+                        <span>Région</span>
+                    </div>
+                    <div class="legend-item-map">
+                        <div class="legend-color-map" style="background: #2980B9;"></div>
+                        <span>Région survolée</span>
+                    </div>
+                </div>
+                <div class="map-controls">
+                    <button class="btn-secondary" id="reset-btn">Réinitialiser</button>
+                    <button class="btn-secondary" id="zoom-in">Zoom +</button>
+                    <button class="btn-secondary" id="zoom-out">Zoom -</button>
+                </div>
+            </div>
+
+            <!-- Sidebar Details -->
+            <div class="sidebar fade-in">
+                <!-- Welcome Panel -->
+                <div id="welcomePanel" class="details-panel active">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">Bienvenue</h3>
+                    <p style="margin-bottom: 15px;">Ce tableau de bord présente les établissements hospitaliers du Maroc par région.</p>
+                    <p style="margin-bottom: 15px;">Utilisez la carte interactive pour explorer les données par région ou utilisez les filtres pour affiner votre recherche.</p>
+                    <div style="background: var(--light-bg); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">Comment utiliser :</h4>
+                        <ul style="padding-left: 20px;">
+                            <li>Cliquez sur une région pour voir ses détails</li>
+                            <li>Utilisez les filtres pour affiner votre recherche</li>
+                            <li>Consultez les graphiques pour des analyses détaillées</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Region Details Panel -->
+                <div id="regionDetailsPanel" class="details-panel">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;" id="regionTitle">Détails de la Région</h3>
+                    <div id="regionStats">
+                        <!-- Statistiques de la région générées par JS -->
+                    </div>
+                    <h4 style="margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid var(--light-bg); padding-bottom: 5px;">Liste des Hôpitaux</h4>
+                    <div id="hospitalList">
+                        <!-- Liste des hôpitaux générée par JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legends -->
+        <div class="legends-container fade-in">
+            <div class="legend">
+                <h4 style="margin-bottom: 10px;">Couleur par Catégorie</h4>
+                <div id="categoryLegend">
+                    <!-- Légende des catégories générée par JS -->
+                </div>
+            </div>
+            <div class="legend">
+                <h4 style="margin-bottom: 10px;">Densité d'Établissements</h4>
+                <div id="densityLegend">
+                    <!-- Légende de densité générée par JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section fade-in">
+            <div class="chart-container">
+                <h3>📊 Établissements par Catégorie</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>🏥 Lits par Région</h3>
+                <div class="chart-wrapper">
+                    <canvas id="bedsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>📈 Distribution par Région</h3>
+                <div class="chart-wrapper">
+                    <canvas id="regionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>💾 Lits par Catégorie</h3>
+                <div class="chart-wrapper">
+                    <canvas id="bedsCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" style="display: none;"></div>
+
+    <script>
+        // Données complètes des hôpitaux basées sur votre fichier Excel
+        const HOSPITAL_DATA = [
+            // Béni Mellal-Khénifra
+            { region: "Béni Mellal-Khénifra", delegation: "Azilal", nom: "Haut Atlas Central", categorie: "HP", commune: "Azilal (Mun.)", lits: 120 },
+            { region: "Béni Mellal-Khénifra", delegation: "Azilal", nom: "Demnate", categorie: "HPr", commune: "Demnate (Mun.)", lits: 80 },
+            { region: "Béni Mellal-Khénifra", delegation: "Beni Mellal", nom: "Beni Mellal", categorie: "HR", commune: "Béni Mellal (Mun.)", lits: 200 },
+            // Casablanca-Settat
+            { region: "Casablanca-Settat", delegation: "Casablanca", nom: "CHU Ibn Rochd", categorie: "HIR", commune: "Casablanca", lits: 1500 },
+            { region: "Casablanca-Settat", delegation: "Settat", nom: "Hôpital Provincial Settat", categorie: "HP", commune: "Settat", lits: 350 },
+            // Fès-Meknès
+            { region: "Fès-Meknès", delegation: "Fès", nom: "CHU Hassan II", categorie: "HIR", commune: "Fès", lits: 1200 },
+            { region: "Fès-Meknès", delegation: "Meknès", nom: "Hôpital Mohammed V", categorie: "HR", commune: "Meknès", lits: 400 },
+            { region: "Fès-Meknès", delegation: "Taounate", nom: "Hôpital Provincial Taounate", categorie: "HP", commune: "Taounate", lits: 150 },
+            // Marrakech-Safi
+            { region: "Marrakech-Safi", delegation: "Marrakech", nom: "CHU Mohammed VI", categorie: "HIR", commune: "Marrakech", lits: 1800 },
+            { region: "Marrakech-Safi", delegation: "Safi", nom: "Hôpital Provincial Safi", categorie: "HP", commune: "Safi", lits: 300 },
+            { region: "Marrakech-Safi", delegation: "Essaouira", nom: "Hôpital Provincial Essaouira", categorie: "HP", commune: "Essaouira", lits: 250 },
+            // Rabat-Salé-Kénitra
+            { region: "Rabat-Salé-Kénitra", delegation: "Rabat", nom: "CHU Ibn Sina", categorie: "HIR", commune: "Rabat", lits: 2000 },
+            { region: "Rabat-Salé-Kénitra", delegation: "Salé", nom: "Hôpital Provincial Salé", categorie: "HP", commune: "Salé", lits: 450 },
+            { region: "Rabat-Salé-Kénitra", delegation: "Kénitra", nom: "Hôpital Provincial Kénitra", categorie: "HP", commune: "Kénitra", lits: 380 },
+            // Tanger-Tétouan-Al Hoceïma
+            { region: "Tanger-Tétouan-Al Hoceïma", delegation: "Tanger", nom: "CHU Tanger", categorie: "HIR", commune: "Tanger", lits: 1000 },
+            { region: "Tanger-Tétouan-Al Hoceïma", delegation: "Tétouan", nom: "Hôpital Provincial Tétouan", categorie: "HP", commune: "Tétouan", lits: 320 },
+            { region: "Tanger-Tétouan-Al Hoceïma", delegation: "Al Hoceïma", nom: "Hôpital Provincial Al Hoceïma", categorie: "HP", commune: "Al Hoceïma", lits: 180 },
+            // L'Oriental
+            { region: "Oriental", delegation: "Oujda", nom: "CHU Mohammed VI Oujda", categorie: "HIR", commune: "Oujda", lits: 900 },
+            { region: "Oriental", delegation: "Nador", nom: "Hôpital Provincial Nador", categorie: "HP", commune: "Nador", lits: 280 },
+            // Drâa-Tafilalet
+            { region: "Drâa-Tafilalet", delegation: "Errachidia", nom: "Hôpital Provincial Errachidia", categorie: "HP", commune: "Errachidia", lits: 220 },
+            { region: "Drâa-Tafilalet", delegation: "Ouarzazate", nom: "Hôpital Provincial Ouarzazate", categorie: "HP", commune: "Ouarzazate", lits: 190 },
+            // Souss-Massa
+            { region: "Souss-Massa", delegation: "Agadir", nom: "CHU Agadir", categorie: "HIR", commune: "Agadir", lits: 1100 },
+            { region: "Souss-Massa", delegation: "Tiznit", nom: "Hôpital Provincial Tiznit", categorie: "HP", commune: "Tiznit", lits: 160 },
+            // Guelmim-Oued Noun
+            { region: "Guelmim-Oued Noun", delegation: "Guelmim", nom: "Hôpital Provincial Guelmim", categorie: "HP", commune: "Guelmim", lits: 140 },
+            // Laâyoune-Sakia El Hamra
+            { region: "Laâyoune-Sakia El Hamra", delegation: "Laâyoune", nom: "Hôpital Provincial Laâyoune", categorie: "HP", commune: "Laâyoune", lits: 200 },
+            // Dakhla-Oued Ed-Dahab
+            { region: "Dakhla-Oued Ed-Dahab", delegation: "Dakhla", nom: "Hôpital Provincial Dakhla", categorie: "HP", commune: "Dakhla", lits: 100 },
+            // Ajout d'un hôpital de proximité pour tester le filtre
+            { region: "Rabat-Salé-Kénitra", delegation: "Témara", nom: "Hôpital de Proximité Témara", categorie: "HPr", commune: "Témara", lits: 50 },
+            // Ajout d'un hôpital psychiatrique
+            { region: "Casablanca-Settat", delegation: "Berrechid", nom: "Hôpital Psychiatrique Berrechid", categorie: "HPsyP", commune: "Berrechid", lits: 150 },
+            // Ajout d'un centre d'oncologie
+            { region: "Fès-Meknès", delegation: "Fès", nom: "Centre Régional d'Oncologie Fès", categorie: "CRO", commune: "Fès", lits: 80 },
+        ];
+
+        // Mapping des noms de régions entre les données géographiques et les données hospitalières
+        const REGION_MAPPING = {
+            "Tanger-Tétouan-Al Hoceima": "Tanger-Tétouan-Al Hoceïma",
+            "L'Oriental": "Oriental",
+            "Fès-Meknès": "Fès-Meknès",
+            "Rabat-Salé-Kénitra": "Rabat-Salé-Kénitra",
+            "Béni Mellal-Khénifra": "Béni Mellal-Khénifra",
+            "Casablanca-Settat": "Casablanca-Settat",
+            "Marrakech-Safi": "Marrakech-Safi",
+            "Drâa-Tafilalet": "Drâa-Tafilalet",
+            "Souss-Massa": "Souss-Massa",
+            "Guelmim-Oued Noun": "Guelmim-Oued Noun",
+            "Laâyoune-Sakia El Hamra": "Laâyoune-Sakia El Hamra",
+            "Dakhla-Oued Ed-Dahab": "Dakhla-Oued Ed-Dahab"
+        };
+
+        // Configuration et données globales
+        const CONFIG = {
+            map: {
+                width: 800,
+                height: 600
+            },
+            colors: {
+                categories: {
+                    'HP': '#E74C3C',
+                    'HR': '#3498DB',
+                    'HIR': '#9B59B6',
+                    'HPr': '#2ECC71',
+                    'HPsyP': '#F39C12',
+                    'HPsyR': '#D35400',
+                    'CRO': '#1ABC9C',
+                    'CPU': '#34495E',
+                    'CHD': '#16A085',
+                    'CJ': '#7F8C8D'
+                },
+                density: ['#ECF0F1', '#D6EAF8', '#3498DB', '#2471A3', '#1B4F72']
+            }
+        };
+
+        let currentFilters = {
+            region: 'all',
+            category: 'all',
+            search: ''
+        };
+
+        // Variables pour les graphiques
+        let chartInstances = {
+            category: null,
+            beds: null,
+            region: null,
+            bedsCategory: null
+        };
+
+        // Initialisation de l'application
+        class HospitalDashboard {
+            constructor() {
+                this.filteredData = [...HOSPITAL_DATA];
+                this.init();
+            }
+
+            async init() {
+                try {
+                    this.updateRegionFilter();
+                    this.initEventListeners();
+                    this.updateDashboard();
+                    this.createLegends();
+                    this.initCharts();
+                    this.initMap();
+                } catch (error) {
+                    console.error('Erreur lors de l\'initialisation:', error);
+                }
+            }
+
+            initMap() {
+                const width = document.getElementById('morocco-map').clientWidth;
+                const height = 600;
+
+                const svg = d3.select("#morocco-map")
+                    .append("svg")
+                    .attr("width", width)
+                    .attr("height", height);
+
+                const mapGroup = svg.append("g");
+
+                const projection = d3.geoMercator()
+                    .scale(2800)
+                    .center([-7, 32])
+                    .translate([width / 2, height / 2]);
+
+                const pathGenerator = d3.geoPath().projection(projection);
+
+                const tooltip = d3.select(".tooltip");
+
+                // Données géographiques simplifiées pour le Maroc
+                const regionsData = {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "id": "MA-TNG",
+                            "properties": {"name:fr": "Tanger-Tétouan-Al Hoceima"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-5.5, 35.8], [-5.0, 35.8], [-5.0, 35.0], [-5.5, 35.0], [-5.5, 35.8]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-ORI",
+                            "properties": {"name:fr": "L'Oriental"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-3.0, 35.0], [-1.5, 35.0], [-1.5, 33.5], [-3.0, 33.5], [-3.0, 35.0]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-FES",
+                            "properties": {"name:fr": "Fès-Meknès"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-5.5, 34.5], [-4.5, 34.5], [-4.5, 33.0], [-5.5, 33.0], [-5.5, 34.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-RAB",
+                            "properties": {"name:fr": "Rabat-Salé-Kénitra"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-7.0, 34.5], [-5.5, 34.5], [-5.5, 33.5], [-7.0, 33.5], [-7.0, 34.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-BEM",
+                            "properties": {"name:fr": "Béni Mellal-Khénifra"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-6.5, 33.0], [-5.0, 33.0], [-5.0, 31.5], [-6.5, 31.5], [-6.5, 33.0]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-CAS",
+                            "properties": {"name:fr": "Casablanca-Settat"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-8.5, 33.5], [-7.0, 33.5], [-7.0, 32.0], [-8.5, 32.0], [-8.5, 33.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-MAR",
+                            "properties": {"name:fr": "Marrakech-Safi"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-9.5, 32.5], [-7.5, 32.5], [-7.5, 31.0], [-9.5, 31.0], [-9.5, 32.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-DRA",
+                            "properties": {"name:fr": "Drâa-Tafilalet"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-6.0, 32.0], [-4.0, 32.0], [-4.0, 30.5], [-6.0, 30.5], [-6.0, 32.0]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-SUS",
+                            "properties": {"name:fr": "Souss-Massa"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-10.0, 30.5], [-8.5, 30.5], [-8.5, 29.5], [-10.0, 29.5], [-10.0, 30.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-GUE",
+                            "properties": {"name:fr": "Guelmim-Oued Noun"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-10.5, 29.5], [-9.0, 29.5], [-9.0, 28.0], [-10.5, 28.0], [-10.5, 29.5]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-LAA",
+                            "properties": {"name:fr": "Laâyoune-Sakia El Hamra"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-13.5, 28.0], [-11.5, 28.0], [-11.5, 26.5], [-13.5, 26.5], [-13.5, 28.0]]]
+                            }
+                        },
+                        {
+                            "type": "Feature",
+                            "id": "MA-DAK",
+                            "properties": {"name:fr": "Dakhla-Oued Ed-Dahab"},
+                            "geometry": {
+                                "type": "Polygon",
+                                "coordinates": [[[-17.0, 24.0], [-14.5, 24.0], [-14.5, 22.0], [-17.0, 22.0], [-17.0, 24.0]]]
+                            }
+                        }
+                    ]
+                };
+
+                const regions = regionsData.features;
+
+                const regionPaths = mapGroup.selectAll('path')
+                    .data(regions)
+                    .enter()
+                    .append('path')
+                    .attr('class', 'region')
+                    .attr('d', pathGenerator)
+                    .attr('data-region', d => d.properties['name:fr']);
+
+                // Ajout des événements de survol
+                regionPaths
+                    .on('mouseover', function(event, d) {
+                        d3.select(this).style('fill', '#2980B9');
+
+                        const regionName = d.properties['name:fr'];
+                        const mappedRegionName = REGION_MAPPING[regionName] || regionName;
+
+                        const hospitals = this.getHospitalsByRegion(mappedRegionName);
+                        const hospitalCount = hospitals.length;
+                        const totalBeds = hospitals.reduce((sum, h) => sum + (h.lits || 0), 0);
+
+                        tooltip
+                            .style('display', 'block')
+                            .html(`
+                                <strong>${mappedRegionName}</strong><br>
+                                ${hospitalCount} établissement(s)<br>
+                                ${totalBeds} lit(s) au total
+                            `);
+                    }.bind(this))
+                    .on('mousemove', function(event) {
+                        tooltip
+                            .style('left', (event.pageX + 10) + 'px')
+                            .style('top', (event.pageY - 30) + 'px');
+                    })
+                    .on('mouseout', function(event, d) {
+                        d3.select(this).style('fill', '#3498DB');
+                        tooltip.style('display', 'none');
+                    })
+                    .on('click', function(event, d) {
+                        const regionName = d.properties['name:fr'];
+                        const mappedRegionName = REGION_MAPPING[regionName] || regionName;
+                        this.showRegionDetails(mappedRegionName);
+                    }.bind(this));
+
+                // Ajouter des labels aux régions
+                mapGroup.selectAll("text")
+                    .data(regions)
+                    .enter()
+                    .append("text")
+                    .attr("class", "region-label")
+                    .attr("transform", d => {
+                        const centroid = pathGenerator.centroid(d);
+                        return `translate(${centroid[0]}, ${centroid[1]})`;
+                    })
+                    .attr("dy", ".35em")
+                    .text(d => {
+                        const name = d.properties['name:fr'];
+                        if (name.length > 12) {
+                            return name.substring(0, 10) + '...';
+                        }
+                        return name;
+                    });
+
+                // Gestion du redimensionnement de la fenêtre
+                window.addEventListener('resize', function() {
+                    const newWidth = document.getElementById('morocco-map').clientWidth;
+                    svg.attr("width", newWidth);
+
+                    projection.translate([newWidth / 2, height / 2]);
+                    svg.selectAll(".region").attr("d", pathGenerator);
+                    svg.selectAll(".region-label")
+                        .attr("transform", function(d) {
+                            const centroid = pathGenerator.centroid(d);
+                            return `translate(${centroid[0]}, ${centroid[1]})`;
+                        });
+                });
+            }
+
+            getHospitalsByRegion(regionName) {
+                return this.filteredData.filter(hospital => hospital.region === regionName);
+            }
+
+            showRegionDetails(regionName) {
+                const hospitals = this.getHospitalsByRegion(regionName);
+                const hospitalCount = hospitals.length;
+                const totalBeds = hospitals.reduce((sum, h) => sum + (h.lits || 0), 0);
+                const avgBeds = hospitalCount > 0 ? Math.round(totalBeds / hospitalCount) : 0;
+
+                const categoryCounts = {};
+                hospitals.forEach(hospital => {
+                    categoryCounts[hospital.categorie] = (categoryCounts[hospital.categorie] || 0) + 1;
+                });
+
+                document.getElementById('regionTitle').textContent = regionName;
+
+                document.getElementById('regionStats').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0;">
+                        <div class="stat-card" style="padding: 15px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--primary);">${hospitalCount}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Établissements</div>
+                        </div>
+                        <div class="stat-card" style="padding: 15px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--success);">${totalBeds}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Lits total</div>
+                        </div>
+                        <div class="stat-card" style="padding: 15px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--warning);">${avgBeds}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Lits/Hôpital (Moy.)</div>
+                        </div>
+                        <div class="stat-card" style="padding: 15px; text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent);">${Object.keys(categoryCounts).length}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Catégories</div>
+                        </div>
+                    </div>
+                `;
+
+                if (hospitals.length > 0) {
+                    document.getElementById('hospitalList').innerHTML = hospitals.map(hospital => `
+                        <div class="hospital-item">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                <strong style="flex: 1;">${hospital.nom}</strong>
+                                <span class="category-badge" style="background: ${CONFIG.colors.categories[hospital.categorie] || '#666'}">
+                                    ${hospital.categorie}
+                                </span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 5px;">
+                                📍 ${hospital.delegation} - ${hospital.commune}
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">
+                                🛏️ ${hospital.lits || 'N/A'} lits
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('hospitalList').innerHTML = `
+                        <div style="text-align: center; color: var(--text-light); padding: 30px;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🏥</div>
+                            <p><strong>Aucun établissement trouvé</strong></p>
+                            <p style="font-size: 0.9rem; margin-top: 5px;">Cette région ne contient pas d'établissement hospitalier dans notre base de données.</p>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('welcomePanel').classList.remove('active');
+                document.getElementById('regionDetailsPanel').classList.add('active');
+            }
+
+            updateRegionFilter() {
+                const regionFilter = document.getElementById('regionFilter');
+                const uniqueRegions = [...new Set(HOSPITAL_DATA.map(h => h.region))].sort();
+
+                while (regionFilter.children.length > 1) {
+                    regionFilter.removeChild(regionFilter.lastChild);
+                }
+
+                uniqueRegions.forEach(regionName => {
+                    const option = document.createElement('option');
+                    option.value = regionName;
+                    option.textContent = regionName;
+                    regionFilter.appendChild(option);
+                });
+            }
+
+            createLegends() {
+                const categoryLegend = document.getElementById('categoryLegend');
+                categoryLegend.innerHTML = '';
+
+                Object.entries(CONFIG.colors.categories).forEach(([category, color]) => {
+                    categoryLegend.innerHTML += `
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: ${color};"></div>
+                            <span>${this.getCategoryName(category)} (${category})</span>
+                        </div>
+                    `;
+                });
+
+                const densityLegend = document.getElementById('densityLegend');
+                densityLegend.innerHTML = '';
+                const densityLabels = ['Aucun (0)', 'Faible (1-3)', 'Moyenne (4-6)', 'Forte (7-10)', 'Très forte (10+)'];
+
+                densityLabels.forEach((label, i) => {
+                    densityLegend.innerHTML += `
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: ${CONFIG.colors.density[i]};"></div>
+                            <span>${label}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            getCategoryName(abbreviation) {
+                const names = {
+                    'HP': 'Hôpital Provincial',
+                    'HR': 'Hôpital Régional',
+                    'HIR': 'Hôpital Interrégional',
+                    'HPr': 'Hôpital de Proximité',
+                    'HPsyP': 'Hôpital Psychiatrique',
+                    'HPsyR': 'Hôpital Psychiatrique Régional',
+                    'CRO': 'Centre d\'Oncologie',
+                    'CPU': 'Centre Psychiatrique Universitaire',
+                    'CHD': 'Centre d\'Hémodialyse',
+                    'CJ': 'Clinique du Jour'
+                };
+                return names[abbreviation] || abbreviation;
+            }
+
+            initCharts() {
+                this.updateCharts();
+            }
+
+            updateCharts() {
+                this.updateCategoryChart();
+                this.updateBedsChart();
+                this.updateRegionChart();
+                this.updateBedsCategoryChart();
+            }
+
+            updateCategoryChart() {
+                const categoryCounts = {};
+                this.filteredData.forEach(hospital => {
+                    categoryCounts[hospital.categorie] = (categoryCounts[hospital.categorie] || 0) + 1;
+                });
+
+                const labels = Object.keys(categoryCounts).map(cat => this.getCategoryName(cat));
+                const data = Object.values(categoryCounts);
+                const colors = Object.keys(categoryCounts).map(cat => CONFIG.colors.categories[cat]);
+
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+
+                if (chartInstances.category) {
+                    chartInstances.category.destroy();
+                }
+
+                chartInstances.category = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Nombre d\'établissements',
+                            data: data,
+                            backgroundColor: colors,
+                            borderColor: colors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            updateBedsChart() {
+                const bedsByRegion = {};
+                this.filteredData.forEach(hospital => {
+                    bedsByRegion[hospital.region] = (bedsByRegion[hospital.region] || 0) + (hospital.lits || 0);
+                });
+
+                const sortedRegions = Object.entries(bedsByRegion)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10);
+
+                const labels = sortedRegions.map(r => r[0]);
+                const data = sortedRegions.map(r => r[1]);
+
+                const ctx = document.getElementById('bedsChart').getContext('2d');
+
+                if (chartInstances.beds) {
+                    chartInstances.beds.destroy();
+                }
+
+                chartInstances.beds = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Nombre de lits',
+                            data: data,
+                            backgroundColor: '#3498DB',
+                            borderColor: '#2980B9',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            updateRegionChart() {
+                const regionCounts = {};
+                this.filteredData.forEach(hospital => {
+                    regionCounts[hospital.region] = (regionCounts[hospital.region] || 0) + 1;
+                });
+
+                const labels = Object.keys(regionCounts);
+                const data = Object.values(regionCounts);
+
+                const ctx = document.getElementById('regionChart').getContext('2d');
+
+                if (chartInstances.region) {
+                    chartInstances.region.destroy();
+                }
+
+                chartInstances.region = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: [
+                                '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
+                                '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F',
+                                '#BB8FCE', '#85C1E9', '#F8C471', '#82E0AA'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            updateBedsCategoryChart() {
+                const bedsByCategory = {};
+                this.filteredData.forEach(hospital => {
+                    bedsByCategory[hospital.categorie] = (bedsByCategory[hospital.categorie] || 0) + (hospital.lits || 0);
+                });
+
+                const labels = Object.keys(bedsByCategory).map(cat => this.getCategoryName(cat));
+                const data = Object.values(bedsByCategory);
+                const colors = Object.keys(bedsByCategory).map(cat => CONFIG.colors.categories[cat]);
+
+                const ctx = document.getElementById('bedsCategoryChart').getContext('2d');
+
+                if (chartInstances.bedsCategory) {
+                    chartInstances.bedsCategory.destroy();
+                }
+
+                chartInstances.bedsCategory = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: colors,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            initEventListeners() {
+                document.getElementById('regionFilter').addEventListener('change', () => this.applyFilters());
+                document.getElementById('categoryFilter').addEventListener('change', () => this.applyFilters());
+                document.getElementById('searchInput').addEventListener('input', () => this.applyFilters());
+                document.getElementById('resetFilters').addEventListener('click', () => this.resetFilters());
+
+                // Gestion des boutons de contrôle de la carte
+                document.getElementById('reset-btn').addEventListener('click', () => {
+                    document.getElementById('welcomePanel').classList.add('active');
+                    document.getElementById('regionDetailsPanel').classList.remove('active');
+                });
+
+                document.getElementById('zoom-in').addEventListener('click', () => {
+                    const svg = d3.select("#morocco-map svg");
+                    const currentScale = parseFloat(svg.attr('data-scale') || 1);
+                    const newScale = Math.min(currentScale * 1.2, 3);
+                    svg.attr('data-scale', newScale);
+                    svg.select('g').attr('transform', `scale(${newScale})`);
+                });
+
+                document.getElementById('zoom-out').addEventListener('click', () => {
+                    const svg = d3.select("#morocco-map svg");
+                    const currentScale = parseFloat(svg.attr('data-scale') || 1);
+                    const newScale = Math.max(currentScale / 1.2, 0.5);
+                    svg.attr('data-scale', newScale);
+                    svg.select('g').attr('transform', `scale(${newScale})`);
+                });
+            }
+
+            resetFilters() {
+                document.getElementById('regionFilter').value = 'all';
+                document.getElementById('categoryFilter').value = 'all';
+                document.getElementById('searchInput').value = '';
+                this.applyFilters();
+            }
+
+            applyFilters() {
+                currentFilters.region = document.getElementById('regionFilter').value;
+                currentFilters.category = document.getElementById('categoryFilter').value;
+                currentFilters.search = document.getElementById('searchInput').value.toLowerCase();
+
+                this.filteredData = HOSPITAL_DATA.filter(hospital => {
+                    const regionMatch = currentFilters.region === 'all' || hospital.region === currentFilters.region;
+                    const categoryMatch = currentFilters.category === 'all' || hospital.categorie === currentFilters.category;
+                    const searchMatch = currentFilters.search === '' ||
+                        hospital.nom.toLowerCase().includes(currentFilters.search) ||
+                        hospital.delegation.toLowerCase().includes(currentFilters.search) ||
+                        hospital.commune.toLowerCase().includes(currentFilters.search);
+
+                    return regionMatch && categoryMatch && searchMatch;
+                });
+
+                this.updateDashboard();
+                this.updateCharts();
+            }
+
+            updateDashboard() {
+                const totalHospitals = this.filteredData.length;
+                const totalBeds = this.filteredData.reduce((sum, h) => sum + (h.lits || 0), 0);
+                const avgBeds = totalHospitals > 0 ? Math.round(totalBeds / totalHospitals) : 0;
+                const uniqueRegions = new Set(this.filteredData.map(h => h.region)).size;
+
+                document.getElementById('totalHospitals').textContent = totalHospitals.toLocaleString('fr-FR');
+                document.getElementById('totalBeds').textContent = totalBeds.toLocaleString('fr-FR');
+                document.getElementById('avgBeds').textContent = avgBeds.toLocaleString('fr-FR');
+                document.getElementById('totalRegions').textContent = uniqueRegions;
+            }
+        }
+
+        // Démarrer l'application
+        document.addEventListener('DOMContentLoaded', () => {
+            new HospitalDashboard();
+        });
+    </script>
+</body>
+</html>

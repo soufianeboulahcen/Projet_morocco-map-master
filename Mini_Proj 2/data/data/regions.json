@@ -1,0 +1,209 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tanger-Tétouan-Al Hoceïma",
+        "name_ar": "طنجة تطوان الحسيمة",
+        "code": "01",
+        "capital": "Tanger",
+        "population": 3556729,
+        "area": 15090
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-6.0, 35.8], [-5.0, 35.8], [-3.0, 35.5], [-3.0, 34.5], [-6.0, 34.5], [-6.0, 35.8]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Oriental",
+        "name_ar": "الشرق",
+        "code": "02",
+        "capital": "Oujda",
+        "population": 2314346,
+        "area": 90127
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-3.0, 35.5], [-1.0, 35.0], [-1.0, 32.0], [-3.0, 32.0], [-3.0, 35.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fès-Meknès",
+        "name_ar": "فاس مكناس",
+        "code": "03",
+        "capital": "Fès",
+        "population": 4236892,
+        "area": 40075
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-6.0, 34.5], [-3.0, 34.5], [-3.0, 32.0], [-6.0, 32.0], [-6.0, 34.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Rabat-Salé-Kénitra",
+        "name_ar": "الرباط سلا القنيطرة",
+        "code": "04",
+        "capital": "Rabat",
+        "population": 4580866,
+        "area": 18385
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-7.0, 35.0], [-6.0, 35.0], [-6.0, 33.5], [-7.0, 33.5], [-7.0, 35.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Béni Mellal-Khénifra",
+        "name_ar": "بني ملال خنيفرة",
+        "code": "05",
+        "capital": "Béni Mellal",
+        "population": 2520776,
+        "area": 28374
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-7.0, 33.5], [-5.0, 33.5], [-5.0, 31.5], [-7.0, 31.5], [-7.0, 33.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Casablanca-Settat",
+        "name_ar": "الدار البيضاء سطات",
+        "code": "06",
+        "capital": "Casablanca",
+        "population": 6861739,
+        "area": 20166
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-8.5, 34.0], [-7.0, 34.0], [-7.0, 32.0], [-8.5, 32.0], [-8.5, 34.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Marrakech-Safi",
+        "name_ar": "مراكش آسفي",
+        "code": "07",
+        "capital": "Marrakech",
+        "population": 4520569,
+        "area": 39167
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-10.0, 32.5], [-7.0, 32.5], [-7.0, 30.0], [-10.0, 30.0], [-10.0, 32.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drâa-Tafilalet",
+        "name_ar": "درعة تافيلالت",
+        "code": "08",
+        "capital": "Errachidia",
+        "population": 1635008,
+        "area": 88836
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-7.0, 32.0], [-3.0, 32.0], [-3.0, 29.0], [-7.0, 29.0], [-7.0, 32.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Souss-Massa",
+        "name_ar": "سوس ماسة",
+        "code": "09",
+        "capital": "Agadir",
+        "population": 2676847,
+        "area": 51642
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-10.5, 31.0], [-7.0, 31.0], [-7.0, 28.5], [-10.5, 28.5], [-10.5, 31.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Guelmim-Oued Noun",
+        "name_ar": "كلميم واد نون",
+        "code": "10",
+        "capital": "Guelmim",
+        "population": 433757,
+        "area": 46108
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-12.0, 29.5], [-8.0, 29.5], [-8.0, 27.0], [-12.0, 27.0], [-12.0, 29.5]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Laâyoune-Sakia El Hamra",
+        "name_ar": "العيون الساقية الحمراء",
+        "code": "11",
+        "capital": "Laâyoune",
+        "population": 367758,
+        "area": 140018
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-15.0, 28.0], [-8.0, 28.0], [-8.0, 24.0], [-15.0, 24.0], [-15.0, 28.0]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dakhla-Oued Ed-Dahab",
+        "name_ar": "الداخلة وادي الذهب",
+        "code": "12",
+        "capital": "Dakhla",
+        "population": 142955,
+        "area": 50880
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-17.0, 25.0], [-12.0, 25.0], [-12.0, 20.5], [-17.0, 20.5], [-17.0, 25.0]
+        ]]
+      }
+    }
+  ]
+}
